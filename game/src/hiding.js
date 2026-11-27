@@ -1,8 +1,6 @@
-// Hiding places: hay piles in the farmyard and barn, barrels in the barn, cupboards in the
-// kitchen. When Tom is level with one and on the ground he can dive in (E, H or Shift, or a
-// click on it). The run stops, the farmer starts searching, and Tom picks his moment: stay
-// hidden until the farmer gives up (big lead, SNEAKY bonus), or burst out early and risk being
-// SPOTTED if the farmer is still close. Each hiding place works once.
+// Hiding places (hay, barrels, cupboards). Level with one and on the ground, Tom can dive in:
+// the run stops and the farmer searches. Wait until he gives up (SNEAKY bonus) or burst out
+// early and risk being SPOTTED. Each hiding place works once.
 
 import { TURKEY } from './config.js';
 

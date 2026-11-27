@@ -1,6 +1,5 @@
-// Short-lived visual effects: feathers knocked loose by a hit, dust kicked up by running feet,
-// corn sparkles, oven steam, straw from hiding places, turbo flames and floating pop-ups. Purely cosmetic: they never touch the
-// rules, but they use the world's seeded random so screenshots replay exactly.
+// Short-lived cosmetic effects (feathers, dust, sparkles, steam, straw, kernels, flames,
+// pop-ups). They never touch the rules but use the world's seeded random, so shots replay.
 
 const MAX_PARTICLES = 420;
 
@@ -47,6 +46,13 @@ export function createParticles(random) {
     flame(x, y) {
       add({ kind: 'flame', x: x + random.range(-6, 6), y: y + random.range(-18, 18), vx: random.range(-420, -260), vy: random.range(-40, 40), life: random.range(0.25, 0.45), age: 0, size: random.range(9, 16) });
     },
+    /** A handful of corn kernels flicked in an arc from (x, y) to land near targetX: the decoy. */
+    cobs(x, y, targetX) {
+      for (let i = 0; i < 12; i += 1) {
+        const flight = random.range(0.55, 0.75);
+        add({ kind: 'kernel', x, y, vx: (targetX - x) / flight + random.range(-40, 40), vy: random.range(-620, -480), life: flight + 0.6, age: 0, size: random.range(4, 6), floor: 604 - random.range(0, 6) });
+      }
+    },
     popup(x, y, text, colour) {
       add({ kind: 'text', x, y, vx: 0, vy: -70, life: 1, age: 0, size: 30, text, colour });
     },
@@ -77,6 +83,14 @@ export function createParticles(random) {
         } else if (p.kind === 'spark') {
           p.vx *= 1 - 3 * dt;
           p.vy *= 1 - 3 * dt;
+        } else if (p.kind === 'kernel') {
+          p.x -= scroll * dt;
+          p.vy += 1500 * dt;
+          if (p.y > p.floor) {
+            p.y = p.floor;
+            p.vy = 0;
+            p.vx = 0;
+          }
         } else if (p.kind === 'steam') {
           p.x -= scroll * dt;
           p.size += 18 * dt;

@@ -1,6 +1,5 @@
-// The full-screen cards: the title (logo, controls, start button), the pause card, and the two
-// endings, CAUGHT (Farmer Bramble got Tom) and ESCAPED (Tom reached Whisperwood), each with the
-// run's stats, the medal earned and a RUN AGAIN button. Button rectangles are exported so clicks can hit them.
+// Full-screen cards: title, pause, and the CAUGHT / ESCAPED endings with stats, medal and a
+// RUN AGAIN button (button rectangles are exported for clicks).
 
 import { GOAL_METRES, STAGE } from '../config.js';
 import { medalFor } from '../scoring.js';
@@ -86,12 +85,13 @@ export function drawTitle(ctx, time, best) {
     ['SPACE · W · ↑ · CLICK', 'jump, again in the air to flap'],
     ['S · ↓ · RIGHT-CLICK', 'duck knives and cleavers'],
     ['E · H · SHIFT', 'HIDE in hay, barrels, cupboards'],
+    ['C · Q', 'toss corn: Biscuit the hound runs for it'],
     ['OVENS · POTS', 'leap them · corn outruns him'],
     ['PEPPER · FEATHER', 'turbo gobble · +1 life'],
     ['P · M', 'pause · mute'],
   ];
   rows.forEach(([key, what], i) => {
-    const y = 352 + i * 33;
+    const y = 348 + i * 29;
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffd35c';
     ctx.font = '800 18px system-ui, sans-serif';
@@ -122,10 +122,10 @@ export function drawTitle(ctx, time, best) {
       ctx.fillText('>', x + 132, 662);
     }
   });
-  // Name tags for the two runners in the attract scene.
+  // Name tags for the three runners in the attract scene.
   ctx.font = '800 18px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  for (const [label, x, y, colour] of [['TOM', 412, 470, '#ffd35c'], ['FARMER BRAMBLE', 110, 360, '#ff8a7a']]) {
+  for (const [label, x, y, colour] of [['TOM', 412, 470, '#ffd35c'], ['FARMER BRAMBLE', 110, 360, '#ff8a7a'], ['BISCUIT', 250, 478, '#ffc27a']]) {
     ctx.lineWidth = 5;
     ctx.strokeStyle = 'rgba(30, 10, 20, 0.85)';
     ctx.strokeText(label, x, y);

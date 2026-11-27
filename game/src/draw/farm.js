@@ -1,16 +1,11 @@
-// Stage 1, the farmyard at sunset, in parallax layers: sky and sun, drifting clouds, far
-// hills, the red barn and windmill, hay bales and pumpkins, the fence, and the dirt track.
-// Layers scroll at their own speeds; drawFarmBackdrop paints them all, back to front.
+// Stage 1, the farmyard at sunset, back to front in parallax: sky and sun, clouds, hills,
+// barn and windmill, bales and pumpkins, the fence and the dirt track.
 
 import { STAGE } from '../config.js';
+import { wrap } from './paint.js';
 
 const W = STAGE.width;
 const G = STAGE.ground;
-
-/** A wrapped offset for a layer that repeats every `period` pixels. */
-function wrap(scroll, factor, period) {
-  return -(((scroll * factor) % period) + period) % period;
-}
 
 function hash(n) {
   const s = Math.sin(n * 127.1) * 43758.5453;
@@ -142,7 +137,7 @@ function drawFarm(ctx, scroll, time) {
 function bale(ctx, x, y) {
   ctx.fillStyle = '#d9a441';
   ctx.beginPath();
-  ctx.roundRect ? ctx.roundRect(x, y - 44, 70, 44, 10) : ctx.rect(x, y - 44, 70, 44);
+  ctx.roundRect(x, y - 44, 70, 44, 10);
   ctx.fill();
   ctx.strokeStyle = '#a8792a';
   ctx.lineWidth = 3;

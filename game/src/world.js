@@ -1,9 +1,7 @@
-// The rules of a run. Tom runs right through three stages (farmyard, barn, kitchen) at a
-// rising speed, jumping ovens, pots and rolling pumpkins, ducking high knives and cleavers,
-// grabbing corn, feathers and peppers, and diving into hiding places, while Farmer Bramble
-// chases, corners and searches (farmer-ai.js). Each hit or grab costs a tail feather: lose
-// them all and he catches you (CAUGHT); run out through the kitchen's back door at 1000 m and
-// you are free in Whisperwood (ESCAPED). step() returns EVENT_* flags for sounds and messages.
+// The rules of a run: Tom runs right through farmyard, barn and kitchen at a rising speed,
+// dodging hazards, grabbing pickups and hiding, while the farmer (farmer-ai.js) and Biscuit
+// (hound.js) hunt him. Each hit or grab costs a tail feather; lose them all and he is CAUGHT,
+// reach the back door at 1000 m and he has ESCAPED. step() returns EVENT_* flags.
 
 import { FARMER, GOAL_METRES, HIDE, PX_PER_METRE, POWERUP, RUN, SCORE, STAGE, TURKEY } from './config.js';
 import { gapBetween, hazardBox, overlaps, turkeyBox } from './collide.js';
@@ -13,6 +11,7 @@ import { STAGES, stageIndexAt, stageLength } from './stages.js';
 import { createFarmer, endSearch, startSearch, stepFarmer, FARMER_CORNER, FARMER_FOUND, FARMER_GIVEUP, FARMER_GRAB, FARMER_STUMBLE, MODE_SEARCH } from './farmer-ai.js';
 import { enterHide, hideSpotInReach, isOnSpot, leaveHide } from './hiding.js';
 import { applyPickup, PICKUPS } from './powerups.js';
+import { createHound, stepHound, HOUND_DECOY, HOUND_SNIFF } from './hound.js';
 import { addPoints, breakCombo, bumpCombo, stepCombo } from './scoring.js';
 
 export const EVENT_JUMP = 1;
@@ -29,6 +28,8 @@ export const EVENT_STAGE = 1024;
 export const EVENT_POWER = 2048;
 export const EVENT_CORNER = 4096;
 export const EVENT_STUMBLE = 8192;
+export const EVENT_SNIFF = 16384;
+export const EVENT_DECOY = 32768;
 
 export const OUTCOME_CAUGHT = 'caught';
 export const OUTCOME_ESCAPED = 'escaped';
@@ -63,6 +64,8 @@ export function createWorld(random) {
       flash: 0,
       hazards: [],
       farmer: createFarmer(),
+      hound: createHound(),
+      decoys: 0,
       turkey: { y: STAGE.ground, vy: 0, onGround: true, ducking: false, height: TURKEY.height, flapsLeft: 1, invulnerable: 0, runPhase: 0, squash: 0, hidden: false, hideSpot: null, turbo: 0 },
     });
     particles.clear();
@@ -143,6 +146,14 @@ export function createWorld(random) {
         particles.popup(spot.x + spot.w * 0.4, h.y - 30, 'THUNK!', '#fff3c4');
       }
     }
+    const he = stepHound(state, dt, controls.decoy === true);
+    if (he & HOUND_SNIFF) events |= EVENT_SNIFF;
+    if (he & HOUND_DECOY) {
+      state.decoys += 1;
+      particles.cobs(spot.x - 10, STAGE.ground - 70, state.hound.decoyX + 40);
+      particles.popup(state.hound.x - 60, STAGE.ground - 170, 'CORN?!', '#ffd35c');
+      events |= EVENT_DECOY;
+    }
     const fe = stepFarmer(f, dt, { attract: false, safe: true, shouts: [], random });
     if (fe & FARMER_FOUND) {
       leaveHide(state);
@@ -174,7 +185,7 @@ export function createWorld(random) {
   }
 
   /**
-   * Advance one fixed step. `controls` is { jump, jumpHeld, duck, hide, click } for this step.
+   * Advance one fixed step. `controls` is { jump, jumpHeld, duck, hide, decoy, click } for this step.
    * In attract mode (the title screen) Tom just runs and nothing spawns.
    */
   function step(dt, controls, attract = false) {
@@ -256,7 +267,8 @@ export function createWorld(random) {
     if (t.turbo > 0) particles.flame(TURKEY.x, t.y - t.height / 2);
     if (t.onGround && Math.floor(t.runPhase) % 3 === 0 && random.chance(0.35)) particles.dust(TURKEY.x + 20, STAGE.ground, 1, state.speed);
 
-    // The farmer.
+    // The farmer, and Biscuit at his heels.
+    stepHound(state, dt, false, attract);
     const fe = stepFarmer(f, dt, { attract, safe: t.invulnerable > 0 || t.turbo > 0, shouts: stage.shouts, random });
     if (fe & FARMER_CORNER) events |= EVENT_CORNER;
     if (fe & FARMER_STUMBLE) {

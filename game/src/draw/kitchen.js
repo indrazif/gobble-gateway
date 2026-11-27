@@ -1,16 +1,11 @@
-// Stage 3, the farmhouse kitchen on Thanksgiving: autumn wallpaper, a window onto the night,
-// a "HAPPY THANKSGIVING" garland, cabinets and counters, a wall of big ovens, hanging pans,
-// a feast table with pie, and a checker tile floor. drawBackDoor paints the open back door at
-// the end of the run with Whisperwood Forest outside.
+// Stage 3, the Thanksgiving kitchen: wallpaper, a night window, a garland, cabinets, wall
+// ovens, hanging pans, pie and checker tiles; drawBackDoor is the way out to Whisperwood.
 
 import { GOAL_METRES, PX_PER_METRE, STAGE, TURKEY } from '../config.js';
+import { wrap } from './paint.js';
 
 const W = STAGE.width;
 const G = STAGE.ground;
-
-function wrap(scroll, factor, period) {
-  return -(((scroll * factor) % period) + period) % period;
-}
 
 function wallpaper(ctx, scroll) {
   ctx.fillStyle = '#e8c48a';

@@ -1,9 +1,7 @@
-// The heads-up display during a run: score, combo and corn on the left; the route through
-// the three stages (farmyard, barn, kitchen) as a progress bar with Tom's position in the
-// middle; tail-feather lives on the right; the farmer's distance and mood under the score;
-// and, while Tom hides, a big suspicion meter.
+// The HUD: score, combo and corn; the three-stage route bar; tail-feather lives; the farmer's
+// distance and mood; and, while Tom hides, the suspicion meter with Biscuit's scent warning.
 
-import { FARMER, GOAL_METRES, STAGE, TURKEY } from '../config.js';
+import { FARMER, GOAL_METRES, HOUND, STAGE, TURKEY } from '../config.js';
 import { MODE_CORNER, MODE_GIVEUP, MODE_SEARCH } from '../farmer-ai.js';
 import { STAGES } from '../stages.js';
 
@@ -174,9 +172,20 @@ function suspicionMeter(ctx, state) {
   ctx.roundRect(x + 18, y + 40, Math.max(18, 464 * Math.min(1, f.suspicion)), 18, 9);
   ctx.fill();
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#fff6e0';
-  ctx.font = '800 18px system-ui, sans-serif';
-  ctx.fillText('Hold still... or JUMP to burst out!', W / 2, y + 92);
+  const h = state.hound;
+  if (h.onScent) {
+    ctx.fillStyle = '#ffb03a';
+    ctx.font = '900 20px system-ui, sans-serif';
+    ctx.fillText(state.corn >= HOUND.decoyCost ? `BISCUIT HAS YOUR SCENT! Press C: toss ${HOUND.decoyCost} corn` : `BISCUIT HAS YOUR SCENT! (a decoy needs ${HOUND.decoyCost} corn)`, W / 2, y + 92);
+  } else if (h.decoy > 0) {
+    ctx.fillStyle = '#9fe8a8';
+    ctx.font = '800 18px system-ui, sans-serif';
+    ctx.fillText('Biscuit is busy with the corn... stay still!', W / 2, y + 92);
+  } else {
+    ctx.fillStyle = '#fff6e0';
+    ctx.font = '800 18px system-ui, sans-serif';
+    ctx.fillText('Hold still... or JUMP to burst out!', W / 2, y + 92);
+  }
 }
 
 export function drawHud(ctx, state, muted) {

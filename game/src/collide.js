@@ -1,5 +1,4 @@
-// Box overlap tests between the turkey and the hazards. Hitboxes are trimmed a little inside
-// the drawings, so a graze that looks like a miss is a miss.
+// Hitboxes, trimmed a little inside the drawings so a graze that looks like a miss is one.
 
 export function overlaps(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;

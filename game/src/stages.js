@@ -1,6 +1,7 @@
-// The three stages of the escape, from the farmyard to the kitchen. Each stage sets how fast
-// the run goes, how tightly hazards are packed, which hazards and hiding places appear, and
-// what the farmer shouts. stageAt() maps the metres run to the current stage.
+// The three stages, farmyard to kitchen: speed, hazard density, which hazards and hiding
+// places appear, and what the farmer shouts. stageAt() maps metres to a stage.
+
+import { PX_PER_METRE, STAGE, TURKEY } from './config.js';
 
 export const STAGES = [
   {
@@ -26,7 +27,7 @@ export const STAGES = [
     spawnGap: [1.15, 0.92],
     hazards: ['oven', 'knifeLow', 'knifeHigh', 'pumpkin', 'pumpkin', 'cornRow', 'knifePair'],
     hide: 'hay',
-    tagline: 'Dark in here. Hide in the hay when his lantern comes.',
+    tagline: 'Biscuit the hound sniffs out hiders. Toss him corn (C)!',
     shouts: ['I can hear you gobbling...', 'Here, turkey turkey...', 'Nobody leaves my barn!'],
   },
   {
@@ -58,4 +59,18 @@ export function stageAt(metres) {
 export function stageLength(index, goal) {
   const next = STAGES[index + 1];
   return (next ? next.from : goal) - STAGES[index].from;
+}
+
+/** Screen x where stage `index` begins, for a layer scrolling at `factor` (1 = the floor). */
+export function stageEdgeX(index, metres, factor = 1) {
+  return TURKEY.x + (STAGES[index].from - metres) * PX_PER_METRE * factor;
+}
+
+/** Calls paint(index, id, left, right) for each stage strip on screen, left to right. */
+export function forEachStageStrip(metres, factor, paint) {
+  for (let i = 0; i < STAGES.length; i += 1) {
+    const left = i === 0 ? 0 : Math.max(0, stageEdgeX(i, metres, factor));
+    const right = i + 1 < STAGES.length ? Math.min(STAGE.width, stageEdgeX(i + 1, metres, factor)) : STAGE.width;
+    if (right > left) paint(i, STAGES[i].id, left, right);
+  }
 }

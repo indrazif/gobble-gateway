@@ -1,5 +1,4 @@
-// Every sound is synthesised with WebAudio at run time: no audio files. The context starts on
-// the first click or key press (browsers require a gesture), and M mutes everything.
+// Every sound is synthesised with WebAudio (no audio files); it starts on the first gesture.
 
 let context = null;
 let master = null;
@@ -96,6 +95,16 @@ export const sound = {
     tone('square', 880, 880, 0.12, 0.16);
     tone('square', 660, 660, 0.18, 0.16, 0.13);
     noise(0.2, 0.3, 600, 0.05);
+  },
+  /** Biscuit's nose finds the hiding place: three quick sniffs and a low woof. */
+  sniff: () => {
+    [0, 0.12, 0.24].forEach((d) => noise(0.07, 0.3, 3200, d));
+    tone('sawtooth', 160, 110, 0.22, 0.14, 0.4);
+  },
+  /** A corn decoy flicked out: a rattle of kernels and a happy yip. */
+  decoy: () => {
+    noise(0.25, 0.25, 2600);
+    tone('triangle', 700, 1100, 0.12, 0.14, 0.3);
   },
   /** He gave up the search: a sly tiptoe jingle. */
   sneaky: () => [392, 466, 523, 698].forEach((f, i) => tone('triangle', f, f, 0.12, 0.12, i * 0.1)),

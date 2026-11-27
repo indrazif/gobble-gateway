@@ -1,6 +1,5 @@
-// Points, the combo and the medal at the end. Close calls and pickups raise the combo (up to
-// x5) and every point is multiplied by it; a hit or a grab breaks it, and it fades if nothing
-// keeps it going. The medal names how far Tom got and how well.
+// Points, combo and medal. Close calls and pickups raise the combo (up to x5), which
+// multiplies every point; a hit breaks it and it fades when idle.
 
 import { GOAL_METRES, SCORE } from './config.js';
 

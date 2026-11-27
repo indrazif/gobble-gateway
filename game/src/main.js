@@ -1,22 +1,21 @@
-// Boot and the game loop for Gobble Getaway. Input is read every frame, the world advances in
-// fixed 1/60 s steps, sounds and screen-reader messages follow the world's events, and the
-// renderer paints the current screen: title, play, paused or the ending (caught or escaped).
-//
-// ?seed=N fixes the hazard pattern. ?shot=cover|title|hide|caught|escaped stages that scene
-// for a screenshot instead of running the loop, paints it and sets window.__shotReady.
+// Boot and the game loop: input every frame, the world in fixed 1/60 s steps, sounds and
+// screen-reader messages from the world's events, then the renderer.
+// ?seed=N fixes the hazards; ?shot=... stages a screenshot scene and sets window.__shotReady;
+// ?demo lets the autopilot play.
 
 import { STEP } from './config.js';
 import { createRandom } from './random.js';
-import { createInput, ACTION_CONFIRM, ACTION_HIDE, ACTION_JUMP, ACTION_MUTE, ACTION_PAUSE } from './input.js';
+import { createInput, ACTION_CONFIRM, ACTION_DECOY, ACTION_HIDE, ACTION_JUMP, ACTION_MUTE, ACTION_PAUSE } from './input.js';
 import { sound } from './audio.js';
 import { readBest, saveBest } from './storage.js';
 import { STAGES } from './stages.js';
 import {
   createWorld, EVENT_CAUGHT, EVENT_CORN, EVENT_CORNER, EVENT_ESCAPED, EVENT_FLAP, EVENT_GIVEUP, EVENT_HIDE, EVENT_HIT,
-  EVENT_JUMP, EVENT_NEAR, EVENT_POWER, EVENT_SPOTTED, EVENT_STAGE, EVENT_STUMBLE,
+  EVENT_DECOY, EVENT_JUMP, EVENT_NEAR, EVENT_POWER, EVENT_SNIFF, EVENT_SPOTTED, EVENT_STAGE, EVENT_STUMBLE,
 } from './world.js';
 import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './draw/renderer.js';
 import { stageShot } from './shots.js';
+import { autopilot } from './autopilot.js';
 
 const MAX_FRAME = 0.25;
 /** Seconds an ending shows before a press restarts, so a held jump does not skip it. */
@@ -24,6 +23,7 @@ const ENDING_LOCK = 0.6;
 
 const params = new URLSearchParams(window.location.search);
 const shot = params.get('shot');
+const demo = params.has('demo');
 const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
 const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() * 4294967296);
 
@@ -36,7 +36,7 @@ function runShot(name) {
   const scene = stageShot(name, world);
   let painted = 0;
   function paint() {
-    renderer.draw(world.state, scene.screen, { best: scene.best, muted: false, clock: scene.clock ?? world.state.time, newBest: scene.newBest, cover: scene.cover });
+    renderer.draw(world.state, scene.screen, { best: scene.best, muted: false, clock: scene.clock ?? world.state.time, newBest: scene.newBest, cover: scene.cover, still: true });
     painted += 1;
     if (painted < 2) requestAnimationFrame(paint);
     else window.__shotReady = true;
@@ -92,16 +92,17 @@ function runGame() {
     } else if (screen === SCREEN_PAUSED && actions & (ACTION_PAUSE | ACTION_CONFIRM)) {
       screen = SCREEN_PLAY;
       announce('Running.');
-    } else return { jump: (actions & ACTION_JUMP) !== 0, hide: (actions & ACTION_HIDE) !== 0, click };
-    return { jump: false, hide: false, click: null };
+    } else return { jump: (actions & ACTION_JUMP) !== 0, hide: (actions & ACTION_HIDE) !== 0, decoy: (actions & ACTION_DECOY) !== 0, click };
+    return { jump: false, hide: false, decoy: false, click: null };
   }
 
   function step(presses) {
     if (screen === SCREEN_TITLE) {
-      world.step(STEP, { jump: false, jumpHeld: false, duck: false, hide: false, click: null }, true);
+      world.step(STEP, { jump: false, jumpHeld: false, duck: false, hide: false, decoy: false, click: null }, true);
       return;
     }
-    const controls = { jump: presses.jump, jumpHeld: input.isJumpHeld(), duck: input.isDucking(), hide: presses.hide, click: presses.click };
+    let controls = { jump: presses.jump, jumpHeld: input.isJumpHeld(), duck: input.isDucking(), hide: presses.hide, decoy: presses.decoy, click: presses.click };
+    if (demo && screen === SCREEN_PLAY) controls = { click: null, ...autopilot(world.state, {}) };
     const events = world.step(STEP, controls, false);
     if (screen !== SCREEN_PLAY) return;
     const s = world.state;
@@ -121,6 +122,14 @@ function runGame() {
     } else if (events & EVENT_CORNER) {
       sound.corner();
       announce('Cornered! Survive his lunge.');
+    }
+    if (events & EVENT_SNIFF) {
+      sound.sniff();
+      announce('Biscuit the hound has your scent! Press C to toss him corn.');
+    }
+    if (events & EVENT_DECOY) {
+      sound.decoy();
+      announce('Corn decoy! Biscuit runs off to eat it.');
     }
     if (events & EVENT_GIVEUP) {
       sound.sneaky();
@@ -156,7 +165,7 @@ function runGame() {
       accumulator += dt;
       while (accumulator >= STEP) {
         step(presses);
-        presses = { jump: false, hide: false, click: null };
+        presses = { jump: false, hide: false, decoy: false, click: null };
         accumulator -= STEP;
       }
     } else accumulator = 0;
@@ -172,6 +181,7 @@ function runGame() {
   });
 
   announce('Gobble Getaway. Press Space or click to run.');
+  if (demo) startRun();
   requestAnimationFrame(frame);
 }
 

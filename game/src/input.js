@@ -1,13 +1,12 @@
-// Keyboard and mouse. Jump is Space, W or Up (or a left click on the field); duck is S or Down
-// (or holding the right mouse button); hide is E, H or Shift (or a click on the hiding place);
-// P or Escape pauses, M mutes. One-shot presses are queued
-// as bit flags and taken once per frame, so no press is lost or counted twice.
+// Keyboard and mouse (keys listed in the README). One-shot presses are queued as bit flags
+// and taken once per frame, so no press is lost or counted twice.
 
 export const ACTION_JUMP = 1;
 export const ACTION_CONFIRM = 2;
 export const ACTION_PAUSE = 4;
 export const ACTION_MUTE = 8;
 export const ACTION_HIDE = 16;
+export const ACTION_DECOY = 32;
 
 const JUMP = new Set(['Space', 'KeyW', 'ArrowUp']);
 const DUCK = new Set(['KeyS', 'ArrowDown']);
@@ -15,6 +14,7 @@ const CONFIRM = new Set(['Enter']);
 const PAUSE = new Set(['KeyP', 'Escape']);
 const MUTE = new Set(['KeyM']);
 const HIDE = new Set(['KeyE', 'KeyH', 'ShiftLeft', 'ShiftRight']);
+const DECOY = new Set(['KeyC', 'KeyQ']);
 
 export function createInput(canvas, toStage) {
   let jumpHeld = false;
@@ -35,6 +35,8 @@ export function createInput(canvas, toStage) {
       if (!event.repeat) actions |= ACTION_PAUSE;
     } else if (HIDE.has(event.code)) {
       if (!event.repeat) actions |= ACTION_HIDE;
+    } else if (DECOY.has(event.code)) {
+      if (!event.repeat) actions |= ACTION_DECOY;
     } else if (MUTE.has(event.code)) {
       if (!event.repeat) actions |= ACTION_MUTE;
     } else return;

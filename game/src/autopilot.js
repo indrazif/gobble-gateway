@@ -1,20 +1,18 @@
-// A simple autopilot that plays the real rules, used to stage the screenshot scenes and to
-// test that a run is fair. It reads the nearest danger ahead: it jumps ovens, pots, rolling
-// pumpkins and low knives, ducks high knives and cleavers, hops for feathers and peppers, and
-// dives into a hiding place when the farmer corners it. `options.careless` makes it ignore
-// hazards (to get hit); `options.hide` is false to never hide, `options.stayHidden` waits out
-// every search.
+// An autopilot that plays the real rules, for the screenshot scenes, ?demo and the fairness
+// tests: it jumps or ducks the nearest danger, hops for pickups, hides when cornered and tosses
+// a decoy when Biscuit has the scent. Options: careless, hide, stayHidden, decoy.
 
 import { TURKEY } from './config.js';
 import { hideSpotInReach } from './hiding.js';
 import { PICKUPS } from './powerups.js';
+import { canDecoy } from './hound.js';
 
 const LOW = new Set(['oven', 'pot', 'pumpkin']);
 const IDLE = { jump: false, jumpHeld: false, duck: false, hide: false };
 
 export function autopilot(state, options = {}) {
   const t = state.turkey;
-  if (t.hidden) return IDLE;
+  if (t.hidden) return { ...IDLE, decoy: options.decoy !== false && canDecoy(state) && state.hound.onScent };
   const front = TURKEY.x + TURKEY.width;
   if (options.hide !== false && (state.farmer.mode === 'corner' || options.hideAlways) && hideSpotInReach(state)) {
     return { ...IDLE, hide: true };

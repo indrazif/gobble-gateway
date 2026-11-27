@@ -1,6 +1,5 @@
-// What shows the farmer's mind: the lantern and its sweeping beam while he searches, the red
-// "!" over his head when he spots or corners Tom (with a big SPOTTED! / CORNERED! / FOUND YOU!
-// call-out), and his speech bubble.
+// The farmer's mind made visible: lantern and beam while he searches, the red "!" over his
+// hat, and his speech bubble.
 
 import { STAGE } from '../config.js';
 
@@ -56,7 +55,6 @@ export function drawAlertMark(ctx, x, time, big) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
-  ctx.fillStyle = '#fff3c4';
   ctx.strokeStyle = '#7a0e0e';
   ctx.lineWidth = 5;
   ctx.beginPath();

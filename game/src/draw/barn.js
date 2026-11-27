@@ -1,14 +1,11 @@
-// Stage 2, inside the barn at night: plank walls in parallax, roof beams, a hay loft, hanging
-// lanterns throwing warm pools of light, stalls with a lucky horseshoe, pitchforks on the wall and a straw floor.
+// Stage 2, the barn at night: plank walls, beams, a hay loft, swinging lanterns with warm
+// pools of light, stalls, pitchforks and a straw floor.
 
 import { STAGE } from '../config.js';
+import { wrap } from './paint.js';
 
 const W = STAGE.width;
 const G = STAGE.ground;
-
-function wrap(scroll, factor, period) {
-  return -(((scroll * factor) % period) + period) % period;
-}
 
 function walls(ctx, scroll) {
   const wall = ctx.createLinearGradient(0, 0, 0, G);

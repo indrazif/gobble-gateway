@@ -1,12 +1,10 @@
 // Farmer Bramble's brain, a small state machine:
-//   chase   - runs after Tom; a clean run pulls away, every hit lets him gain.
-//   corner  - once he is close he lunges to corner Tom: he closes fast, and if he reaches Tom
-//             he grabs a tail feather. Survive the lunge (or turbo out of it) and he trips.
-//   search  - Tom has hidden. He stops, raises his lantern and walks the stage sweeping its
-//             beam. Suspicion rises while Tom is hidden, fast when the beam is on the hiding
-//             place: at 100% he FINDS Tom (and corners him); if time runs out he gives up.
-//   giveup  - scratches his head and wanders back, far behind.
-// Each step returns EVENT_* flags for the world to pass on.
+//   chase  - runs after Tom; a clean run pulls away, every hit lets him gain.
+//   corner - close enough, he lunges; reach Tom and he grabs a feather, miss and he trips.
+//   search - Tom has hidden: he sweeps his lantern while suspicion rises (fast in the beam);
+//            at 100% he FINDS Tom, and if time runs out he gives up.
+//   giveup - scratches his head and wanders back, far behind.
+// Each step returns EVENT_* flags.
 
 import { FARMER, HIDE, STAGE, TURKEY } from './config.js';
 

@@ -1,9 +1,6 @@
-// Decides what comes at the turkey next, stage by stage. Hazards arrive in short patterns
-// (a lone oven, a knife thrown low to jump or high to duck, a rolling pumpkin, a boiling pot,
-// a spinning cleaver, pairs of them later on), spaced closer as the stage speeds up. Every so
-// often a hiding place comes by (hay, a barrel, a kitchen cupboard), and now and then a
-// power-up: corn, a golden feather (a life) or a hot pepper (turbo). Every thing is scheduled
-// by when it reaches the turkey, so no two arrive closer together than a fair reaction time.
+// What comes at the turkey next, stage by stage: short hazard patterns spaced closer as the
+// stage speeds up, a hiding place every so often, and now and then a power-up. Everything is
+// scheduled by when it reaches Tom, so nothing arrives faster than a fair reaction time.
 
 import { GOAL_METRES, HAZARD, STAGE, TURKEY } from './config.js';
 

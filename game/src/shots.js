@@ -1,10 +1,9 @@
-// The screenshot scenes behind ?shot=cover|title|hide|caught|escaped (with &seed=N). Each one
-// plays the real rules forward from a fresh world with the autopilot until Tom reaches the
-// stage the scene is set in; the cover then lines up the kitchen's oven, a thrown knife and
-// the cornering farmer around Tom in mid-leap, and the hide scene waits in the barn until the
-// farmer's lantern sweeps the hay Tom is hiding in. The same seed always gives the same frame.
+// The screenshot scenes behind ?shot=cover|title|hide|caught|escaped (&seed=N). Each plays the
+// real rules forward with the autopilot to the scene's stage, then lines up the moment (the
+// cover's kitchen chase, the barn hide with Biscuit's nose on the hay). Same seed, same frame.
 
-import { HAZARD, STAGE, STEP } from './config.js';
+import { HAZARD, STAGE, STEP, TURKEY } from './config.js';
+import { NOSE_REACH } from './hound.js';
 import { autopilot } from './autopilot.js';
 import { MODE_CORNER, MODE_SEARCH, startSearch } from './farmer-ai.js';
 import { enterHide } from './hiding.js';
@@ -38,9 +37,9 @@ function cover(world) {
   s.banner.time = 9;
   s.hazards.push(
     { kind: 'oven', x: 372, y: G - HAZARD.oven.height, w: HAZARD.oven.width, h: HAZARD.oven.height, vx: 0, passed: true },
-    { kind: 'corn', x: 680, y: G - 240, w: HAZARD.corn.width, h: HAZARD.corn.height, vx: 0, bob: 1 },
-    { kind: 'knife', x: 860, y: G - 85, w: HAZARD.knife.width, h: HAZARD.knife.height, vx: -HAZARD.knife.speed, high: true, passed: false },
-    { kind: 'pot', x: 1080, y: G - HAZARD.pot.height, w: HAZARD.pot.width, h: HAZARD.pot.height, vx: 0, passed: false },
+    { kind: 'corn', x: 640, y: G - 250, w: HAZARD.corn.width, h: HAZARD.corn.height, vx: 0, bob: 1 },
+    { kind: 'knife', x: 790, y: G - 85, w: HAZARD.knife.width, h: HAZARD.knife.height, vx: -HAZARD.knife.speed, high: true, passed: false },
+    { kind: 'pot', x: 990, y: G - HAZARD.pot.height, w: HAZARD.pot.width, h: HAZARD.pot.height, vx: 0, passed: false },
   );
   const t = s.turkey;
   t.onGround = false;
@@ -49,12 +48,19 @@ function cover(world) {
   t.runPhase = 3.2;
   const f = s.farmer;
   f.mode = MODE_CORNER;
+  f.timer = 1.4;
   f.gap = 3;
-  f.x = 196;
+  f.x = 150;
   f.alert = 1.1;
   f.alertText = 'SPOTTED!';
   f.speech = 'The oven is HOT, Tom!';
   f.speechTime = 2;
+  // Biscuit mid-gallop between the farmer and Tom, feathers flying off Tom's tail.
+  const hound = s.hound;
+  hound.mode = 'run';
+  hound.x = 262;
+  hound.phase = 1.4;
+  for (let i = 0; i < 7; i += 1) s.particles.push({ kind: 'feather', x: 300 + i * 22, y: G - 230 + (i % 3) * 40, vx: 0, vy: 0, life: 2, age: 0.5, spin: 0, angle: i * 0.9, size: 12 + (i % 3) * 3, colour: ['#8a4b22', '#e8a33d', '#c0662b'][i % 3] });
   for (let i = 0; i < 8; i += 1) s.particles.push({ kind: 'dust', x: 330 + i * 9, y: G - 4 - (i % 3) * 6, vx: 0, vy: 0, life: 1, age: 0.4, size: 8 + (i % 3) * 3 });
   return { screen: SCREEN_PLAY, best: 0 };
 }
@@ -73,10 +79,21 @@ function hide(world) {
     world.step(STEP, IDLE, false);
     const f = s.farmer;
     if (f.mode !== MODE_SEARCH) break;
-    f.suspicion = Math.min(f.suspicion, 0.62);
-    if (f.timer > 0.8 && f.beamOn && f.facing === 1 && f.x > 150 && f.x < 250) break;
+    f.suspicion = Math.min(f.suspicion, 0.58);
+    if (f.timer > 3 && f.beamOn && f.facing === -1 && f.x > 600 && f.x < 760) break;
   }
-  s.farmer.speech = 'Here, turkey turkey...';
+  // The farmer on his way back, lantern right on the hay; Biscuit's nose on it from the other side.
+  const f = s.farmer;
+  f.x = 720;
+  f.facing = -1;
+  f.timer = Math.max(f.timer, 3.2);
+  f.beamX = TURKEY.x + TURKEY.width / 2;
+  f.beamOn = true;
+  const hound = s.hound;
+  hound.x = TURKEY.x + TURKEY.width / 2 - NOSE_REACH - 10;
+  hound.onScent = true;
+  hound.callout = 0;
+  s.farmer.speech = 'Sniff him out, Biscuit!';
   s.farmer.speechTime = 2;
   return { screen: SCREEN_PLAY, best: 0 };
 }

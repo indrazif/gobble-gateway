@@ -1,24 +1,9 @@
 // The cast, drawn with canvas paths: Tom the runaway turkey, Farmer Bramble, the hot ovens,
 // the thrown carving knives and the corn cobs. No image files; every shape is code.
 
+import { ellipse, roundRect } from './paint.js';
+
 const TAU = Math.PI * 2;
-
-function ellipse(ctx, x, y, rx, ry, fill) {
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
-  ctx.fillStyle = fill;
-  ctx.fill();
-}
-
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
 
 /** Tom, facing right, feet at (x + 37, footY). `pose` carries runPhase, ducking, airborne, panic. */
 export function drawTurkey(ctx, x, footY, pose, time) {
@@ -30,7 +15,7 @@ export function drawTurkey(ctx, x, footY, pose, time) {
   ctx.scale(1 + squash * 0.3, sy);
 
   // Shadow is drawn by the caller on the ground; legs first.
-  const swing = pose.airborne ? 0.5 : Math.sin(pose.runPhase * 1.0);
+  const swing = pose.airborne ? 0.5 : Math.sin(pose.runPhase);
   ctx.strokeStyle = '#e08a1e';
   ctx.lineWidth = 6;
   ctx.lineCap = 'round';
@@ -86,7 +71,6 @@ export function drawTurkey(ctx, x, footY, pose, time) {
   ctx.fillStyle = body;
   ctx.fill();
   // Breast feathers.
-  ctx.fillStyle = '#7a4120';
   for (let i = 0; i < 4; i += 1) ellipse(ctx, 14 - i * 3, -48 + i * 8, 9, 5, i % 2 ? '#6e3a1c' : '#82462a');
 
   // Wing: flaps hard in the air, tucks while running.
@@ -262,7 +246,8 @@ export function drawFarmer(ctx, x, footY, phase, reach = 0) {
 
 /** A hot oven blocking the path, door glowing, flames licking. */
 export function drawOven(ctx, h, time) {
-  const { x, y, w, hgt = h.h } = { x: h.x, y: h.y, w: h.w, hgt: h.h };
+  const { x, y, w } = h;
+  const hgt = h.h;
   // Heat shimmer.
   ctx.strokeStyle = 'rgba(255, 190, 120, 0.35)';
   ctx.lineWidth = 3;
@@ -372,7 +357,6 @@ export function drawCorn(ctx, h, time) {
   ctx.translate(cx, cy);
   ctx.rotate(0.35);
   ellipse(ctx, 0, 0, 11, 21, '#f6c431');
-  ctx.fillStyle = '#ffe27a';
   for (let r = -16; r <= 14; r += 6) for (let c = -6; c <= 6; c += 6) ellipse(ctx, c, r, 2.4, 2.2, '#ffe27a');
   ctx.fillStyle = '#5aa845';
   ctx.beginPath();

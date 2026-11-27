@@ -1,6 +1,5 @@
-// What each pickup does when Tom grabs it: corn is points and a sugar rush away from the
-// farmer, a golden feather grows back a tail feather (a life), and a hot pepper sets off a
-// TURBO GOBBLE: faster, untouchable and pulling clear of the farmer for a few seconds.
+// Pickups: corn (points, a little lead), a golden feather (+1 life), a hot pepper (TURBO
+// GOBBLE: faster and untouchable for a few seconds).
 
 import { FARMER, POWERUP, SCORE, TURKEY } from './config.js';
 import { addPoints, bumpCombo } from './scoring.js';

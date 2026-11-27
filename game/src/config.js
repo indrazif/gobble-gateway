@@ -1,23 +1,14 @@
-// Every tuning number of Gobble Getaway in one place: the stage size, the turkey's legs and
-// wings, the farmer's chase and search, hiding, power-ups, the hazards and how a run is
-// scored. Units are logical pixels and seconds; the renderer scales the 1280x720 stage to fit.
+// Every tuning number of Gobble Getaway in one place. Units are logical pixels and seconds;
+// the renderer scales the 1280x720 stage to fit.
 
 export const STAGE = { width: 1280, height: 720, ground: 604 };
-
-/** One fixed simulation step: the world always advances 1/60 s at a time. */
-export const STEP = 1 / 60;
-
-/** Logical pixels scrolled per metre run. */
+export const STEP = 1 / 60; // one fixed simulation step
 export const PX_PER_METRE = 40;
-
-/** The back door of the kitchen: run through it and the turkey is free in Whisperwood. */
-export const GOAL_METRES = 1000;
+export const GOAL_METRES = 1000; // the kitchen's back door, and freedom
 
 export const RUN = {
-  /** Speed gained per second of running (px/s per s), until the stage's top speed. */
-  acceleration: 7,
-  /** How fast the run picks up again after leaving a hiding place (px/s per s). */
-  restart: 900,
+  acceleration: 7, // px/s gained per second, up to the stage's top speed
+  restart: 900, // px/s per s when picking up again after a hide
 };
 
 export const TURKEY = {
@@ -28,63 +19,54 @@ export const TURKEY = {
   jumpSpeed: 980,
   flapSpeed: 760,
   gravity: 2700,
-  /** Holding jump lightens gravity for a higher hop. */
-  floatGravity: 1700,
+  floatGravity: 1700, // while jump is held: a higher hop
   lives: 3,
   maxLives: 4,
-  /** Seconds of flicker after a hit, when nothing can hurt the turkey. */
-  invulnerable: 1.4,
+  invulnerable: 1.4, // s of flicker after a hit
 };
 
+// Gaps are in metres behind Tom.
 export const FARMER = {
-  /** How far behind the farmer starts, in metres. */
   startGap: 11,
   maxGap: 14,
-  /** Metres the turkey pulls away each second while running clean. */
-  recover: 0.16,
-  /** Metres the farmer gains each time the turkey is hit. */
-  hitGain: 3.5,
-  /** Metres a corn cob's sugar rush buys. */
-  cornGain: 0.7,
-  /** Screen pixels per metre of gap, for drawing him. */
-  drawScale: 18,
-  /** Under this gap he stops chasing and lunges to corner the turkey. */
-  cornerGap: 3.2,
-  /** Seconds a corner lasts, and metres per second he closes during it. */
-  cornerTime: 2.2,
-  cornerClose: 1.1,
-  /** At this gap during a corner he grabs: a feather lost and he is shaken off to grabReset. */
-  grabGap: 0.5,
+  recover: 0.16, // m/s Tom pulls away while running clean
+  hitGain: 3.5, // m he gains per hit
+  cornGain: 0.7, // m a corn cob buys
+  drawScale: 18, // screen px per metre of gap
+  cornerGap: 3.2, // under this he lunges to corner Tom
+  cornerTime: 2.2, // s a corner lasts...
+  cornerClose: 1.1, // ...closing this many m/s
+  grabGap: 0.5, // he grabs a feather here, then is shaken off to grabReset
   grabReset: 6,
-  /** Metres he loses when a corner fails (he trips over his own boots). */
-  stumble: 3.5,
-  /** Seconds before he may corner again. */
+  stumble: 3.5, // m lost when a corner fails
   cornerCooldown: 5,
 };
 
 export const HIDE = {
-  /** Seconds the farmer searches before he gives up. */
-  searchTime: 4.6,
-  /** Suspicion gained per second while hidden, and extra while the lantern is on the hide. */
-  baseRise: 0.05,
-  beamRise: 0.55,
-  /** Suspicion a hide starts at when the farmer was right behind (scaled by closeness). */
-  closeStart: 0.5,
-  /** Gap he is left at, and score earned, when the search fails. */
+  searchTime: 4.6, // s he searches before giving up
+  baseRise: 0.05, // suspicion per s while hidden...
+  beamRise: 0.55, // ...plus this while the lantern is on the hide
+  closeStart: 0.5, // starting suspicion when he was right behind
   giveUpGap: 14,
   sneakyScore: 300,
-  /** Gap he is at when he finds the turkey: right on top of it, cornering. */
-  foundGap: 3.0,
-  /** Half-width of the lantern beam where it meets the ground, in pixels. */
-  beamHalf: 70,
+  foundGap: 3.0, // he finds Tom right on top of him, cornering
+  beamHalf: 70, // px, the beam's half-width on the ground
 };
 
-export const POWERUP = {
-  /** Pepper: a turbo gobble, faster and untouchable for this long. */
-  turboTime: 2.6,
-  turboSpeed: 1.35,
-  turboGap: 2.5,
+// Biscuit the bloodhound (hound.js) and the corn decoy.
+export const HOUND = {
+  sniffRise: 0.32, // suspicion per s while his nose is on the hide
+  scentRange: 46, // px from nose to hide that counts as the scent
+  sniffSpeed: 150,
+  weave: 1.6, // his zig-zag: speed and width
+  weaveWidth: 70,
+  decoyCost: 5, // corn per decoy
+  decoyTime: 3.2, // s he spends eating it
+  dashSpeed: 520,
 };
+
+// Pepper: a turbo gobble, faster and untouchable.
+export const POWERUP = { turboTime: 2.6, turboSpeed: 1.35, turboGap: 2.5 };
 
 export const HAZARD = {
   oven: { width: 112, height: 104 },

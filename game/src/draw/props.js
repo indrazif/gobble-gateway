@@ -1,6 +1,5 @@
-// The props of the escape, drawn with canvas paths: the hiding places (a hay pile, a
-// barrel, a kitchen cupboard, each with Tom peeking out when he is inside), the boiling pot,
-// the rolling pumpkin, the spinning cleaver, and the golden feather and hot pepper power-ups.
+// Hiding places (hay, barrel, cupboard, with Tom peeking out when inside), the boiling pot,
+// rolling pumpkin, spinning cleaver, and the feather and pepper pickups.
 
 const TAU = Math.PI * 2;
 
@@ -127,8 +126,15 @@ function cupboard(ctx, h, open) {
   }
 }
 
-/** A hiding place; with `occupant` true Tom is inside, peeking. */
-export function drawHideSpot(ctx, h, time, occupant, showPrompt, scared) {
+/**
+ * A hiding place; with `occupant` true Tom is inside, peeking. `promptOnly` paints just the
+ * "E: HIDE!" prompt over it (the renderer draws that above the outlined cast).
+ */
+export function drawHideSpot(ctx, h, time, occupant, showPrompt, scared, promptOnly = false) {
+  if (promptOnly) {
+    prompt(ctx, h.x + h.w / 2, h.y - 14, time);
+    return;
+  }
   if (h.kind === 'hay') {
     if (occupant) tailPoke(ctx, h.x + h.w - 20, h.y + 30, time);
     hay(ctx, h);

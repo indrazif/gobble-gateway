@@ -1,5 +1,4 @@
-// Paints the particle effects: tumbling feathers, dust puffs, corn sparkles, oven steam,
-// straw, turbo flames, confetti for an escape and floating pop-up text.
+// Paints the particles (see particles.js) and the speed streaks of a fast run.
 
 export function drawParticles(ctx, particles) {
   for (const p of particles) {
@@ -36,6 +35,11 @@ export function drawParticles(ctx, particles) {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size * (1.4 - fade * 0.4), 0, Math.PI * 2);
       ctx.fill();
+    } else if (p.kind === 'kernel') {
+      ctx.fillStyle = '#ffd35c';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, p.size, p.size * 0.8, 0, 0, Math.PI * 2);
+      ctx.fill();
     } else if (p.kind === 'spark') {
       ctx.fillStyle = '#fff3a0';
       ctx.beginPath();
@@ -57,4 +61,25 @@ export function drawParticles(ctx, particles) {
     }
   }
   ctx.globalAlpha = 1;
+}
+
+/** Speed streaks rushing past while Tom is really moving: faster runs, more and longer lines. */
+export function drawSpeedLines(ctx, state) {
+  const over = state.speed - 480;
+  if (over <= 0 || state.turkey.hidden) return;
+  const strength = Math.min(1, over / 200);
+  ctx.strokeStyle = `rgba(255, 248, 230, ${0.34 * strength})`;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 14; i += 1) {
+    const s = Math.sin(i * 91.7) * 43758.5453;
+    const r = s - Math.floor(s);
+    const y = 150 + ((i * 53) % 420);
+    const len = 60 + r * 120 * strength;
+    const x = 1280 - (((state.scroll * (1.6 + r) + i * 397) % 1600) + 1600) % 1600;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + len, y);
+    ctx.stroke();
+  }
 }
