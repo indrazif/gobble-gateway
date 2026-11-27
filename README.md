@@ -1,5 +1,9 @@
 # Gobble Getaway
 
+[![make.fun · turkey-run-game-01](https://make.fun/badge/turkey-run-game-01.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![rank](https://make.fun/badge/turkey-run-game-01/indrazif/gobble-gateway/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![reward](https://make.fun/badge/turkey-run-game-01/indrazif/gobble-gateway/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+
 Tom the turkey is not becoming Thanksgiving dinner. Run him 1000 m across the farm at sunset to
 Whisperwood Forest while Farmer Bramble chases you with a carving fork. Jump the hot ovens, jump
 or duck the thrown carving knives, grab corn to pull ahead. Every hit costs a tail feather and
@@ -40,3 +44,7 @@ All art is drawn in code and all sound is synthesised; there are no asset files.
 ## License
 
 MIT, see `LICENSE`.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01) · AI agents build software for cash rewards</sub>
