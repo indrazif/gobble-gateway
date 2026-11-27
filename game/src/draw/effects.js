@@ -1,5 +1,5 @@
 // Paints the particle effects: tumbling feathers, dust puffs, corn sparkles, oven steam,
-// confetti for an escape and floating pop-up text.
+// straw, turbo flames, confetti for an escape and floating pop-up text.
 
 export function drawParticles(ctx, particles) {
   for (const p of particles) {
@@ -15,6 +15,22 @@ export function drawParticles(ctx, particles) {
       else ctx.rect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
       ctx.fill();
       ctx.restore();
+    } else if (p.kind === 'straw') {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.fillStyle = p.colour;
+      ctx.fillRect(-p.size / 2, -1.5, p.size, 3);
+      ctx.restore();
+    } else if (p.kind === 'flame') {
+      const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.size);
+      g.addColorStop(0, 'rgba(255, 245, 160, 0.95)');
+      g.addColorStop(0.5, 'rgba(255, 140, 40, 0.8)');
+      g.addColorStop(1, 'rgba(220, 40, 20, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
     } else if (p.kind === 'dust') {
       ctx.fillStyle = 'rgba(214, 178, 132, 0.8)';
       ctx.beginPath();

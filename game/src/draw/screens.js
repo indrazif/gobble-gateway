@@ -1,15 +1,17 @@
 // The full-screen cards: the title (logo, controls, start button), the pause card, and the two
 // endings, CAUGHT (Farmer Bramble got Tom) and ESCAPED (Tom reached Whisperwood), each with the
-// run's stats and a RUN AGAIN button. Button rectangles are exported so clicks can hit them.
+// run's stats, the medal earned and a RUN AGAIN button. Button rectangles are exported so clicks can hit them.
 
 import { GOAL_METRES, STAGE } from '../config.js';
+import { medalFor } from '../scoring.js';
+import { STAGES } from '../stages.js';
 import { drawTurkey } from './actors.js';
 
 const W = STAGE.width;
 const H = STAGE.height;
 
-export const START_BUTTON = { x: 700, y: 524, w: 460, h: 74 };
-export const AGAIN_BUTTON = { x: W / 2 - 200, y: 560, w: 400, h: 70 };
+export const START_BUTTON = { x: 690, y: 560, w: 480, h: 74 };
+export const AGAIN_BUTTON = { x: W / 2 - 220, y: 610, w: 440, h: 72 };
 
 function button(ctx, rect, label, sub, pulse) {
   const grow = 1 + Math.sin(pulse * 5) * 0.025;
@@ -56,7 +58,7 @@ function bigText(ctx, text, x, y, size, top, bottom, outline) {
 }
 
 function card(ctx, x, y, w, h) {
-  ctx.fillStyle = 'rgba(24, 14, 40, 0.8)';
+  ctx.fillStyle = 'rgba(24, 14, 40, 0.97)';
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 22);
   ctx.fill();
@@ -79,23 +81,46 @@ export function drawTitle(ctx, time, best) {
   ctx.textAlign = 'center';
   ctx.fillText('Tom the turkey is NOT becoming Thanksgiving dinner.', W / 2, 300);
 
-  card(ctx, 620, 326, 620, 176);
+  card(ctx, 620, 318, 630, 226);
   const rows = [
     ['SPACE · W · ↑ · CLICK', 'jump, again in the air to flap'],
-    ['S · ↓ · RIGHT-CLICK', 'duck the high carving knives'],
-    ['HOT OVENS', 'leap them · corn outruns the farmer'],
+    ['S · ↓ · RIGHT-CLICK', 'duck knives and cleavers'],
+    ['E · H · SHIFT', 'HIDE in hay, barrels, cupboards'],
+    ['OVENS · POTS', 'leap them · corn outruns him'],
+    ['PEPPER · FEATHER', 'turbo gobble · +1 life'],
     ['P · M', 'pause · mute'],
   ];
   rows.forEach(([key, what], i) => {
-    const y = 366 + i * 36;
+    const y = 352 + i * 33;
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffd35c';
-    ctx.font = '800 17px system-ui, sans-serif';
-    ctx.fillText(key, 850, y);
+    ctx.font = '800 18px system-ui, sans-serif';
+    ctx.fillText(key, 870, y);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f2e9ff';
-    ctx.font = '600 17px system-ui, sans-serif';
-    ctx.fillText(what, 866, y);
+    ctx.font = '600 18px system-ui, sans-serif';
+    ctx.fillText(what, 886, y);
+  });
+  // The route: three stages to the back door.
+  const route = ['1 FARMYARD', '2 BARN', '3 KITCHEN', 'FREEDOM!'];
+  const colours = ['#7cc85c', '#d9a441', '#e05a3a', '#5fd36a'];
+  route.forEach((label, i) => {
+    const x = 70 + i * 140;
+    ctx.fillStyle = 'rgba(24, 14, 40, 0.82)';
+    ctx.beginPath();
+    ctx.roundRect(x, 636, 124, 40, 12);
+    ctx.fill();
+    ctx.strokeStyle = colours[i];
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = colours[i];
+    ctx.font = '900 17px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x + 62, 662);
+    if (i < 3) {
+      ctx.fillStyle = '#fff6e0';
+      ctx.fillText('>', x + 132, 662);
+    }
   });
   // Name tags for the two runners in the attract scene.
   ctx.font = '800 18px system-ui, sans-serif';
@@ -112,7 +137,7 @@ export function drawTitle(ctx, time, best) {
     ctx.fillStyle = '#fff6e0';
     ctx.font = '700 18px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`Best escape score: ${best}`, 930, 632);
+    ctx.fillText(`Best escape score: ${best}`, 930, 670);
   }
 }
 
@@ -125,24 +150,93 @@ export function drawPaused(ctx) {
   ctx.fillText('P or click to keep running', W / 2, 390);
 }
 
-function stats(ctx, state, best, y) {
-  card(ctx, W / 2 - 360, y, 720, 104);
+/** One star per medal tier on the medal's face (none for a farmyard flop). */
+function medalStars(ctx, tier) {
+  ctx.fillStyle = '#4a2a10';
+  if (tier === 0) {
+    ctx.fillRect(-12, -3, 24, 6);
+    return;
+  }
+  const size = tier === 1 ? 15 : 10;
+  for (let i = 0; i < tier; i += 1) {
+    const cx = (i - (tier - 1) / 2) * 20;
+    ctx.beginPath();
+    for (let k = 0; k < 10; k += 1) {
+      const r = k % 2 === 0 ? size : size * 0.45;
+      const a = -Math.PI / 2 + (k * Math.PI) / 5;
+      ctx.lineTo(cx + Math.cos(a) * r, Math.sin(a) * r + 2);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function medal(ctx, x, y, tier, title, time) {
+  const colours = ['#9a7a5a', '#d08a4a', '#cfd6e0', '#ffd35c'];
+  const c = colours[tier];
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.sin(time * 2) * 0.05);
+  ctx.fillStyle = '#c0392b';
+  ctx.beginPath();
+  ctx.moveTo(-22, -60);
+  ctx.lineTo(-6, -20);
+  ctx.lineTo(6, -20);
+  ctx.lineTo(22, -60);
+  ctx.fill();
+  ctx.fillStyle = c;
+  ctx.beginPath();
+  ctx.arc(0, 0, 34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(60, 30, 10, 0.7)';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  medalStars(ctx, tier);
+  ctx.restore();
+  ctx.fillStyle = c;
+  ctx.font = '900 20px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(title, x, y + 62);
+}
+
+function stats(ctx, state, best, y, time, newBest) {
+  card(ctx, W / 2 - 440, y, 880, 176);
+  const reached = STAGES[state.stage].short;
   const items = [
-    ['DISTANCE', `${Math.floor(state.metres)} / ${GOAL_METRES} m`],
+    ['DISTANCE', `${Math.floor(state.metres)} m`],
+    ['REACHED', reached],
     ['SCORE', String(Math.floor(state.score))],
-    ['CORN', String(state.corn)],
     ['BEST', String(Math.max(best, Math.floor(state.score)))],
+    ['HIDES', `${state.sneaky}/${state.hides} sneaky`],
+    ['BEST COMBO', `x${state.bestCombo}`],
   ];
   items.forEach(([label, value], i) => {
-    const x = W / 2 - 270 + i * 180;
+    const x = W / 2 - 330 + (i % 3) * 200;
+    const yy = y + 40 + Math.floor(i / 3) * 74;
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffd35c';
     ctx.font = '800 16px system-ui, sans-serif';
-    ctx.fillText(label, x, y + 38);
+    ctx.fillText(label, x, yy);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 30px system-ui, sans-serif';
-    ctx.fillText(value, x, y + 78);
+    ctx.font = '900 28px system-ui, sans-serif';
+    ctx.fillText(value, x, yy + 34);
   });
+  const m = medalFor(state);
+  medal(ctx, W / 2 + 330, y + 82, m.tier, m.title, time);
+  if (newBest) {
+    ctx.save();
+    ctx.translate(W / 2 + 400, y - 6);
+    ctx.rotate(0.12);
+    ctx.fillStyle = '#ff3b6b';
+    ctx.beginPath();
+    ctx.roundRect(-74, -20, 148, 40, 10);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 22px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('NEW BEST!', 0, 8);
+    ctx.restore();
+  }
 }
 
 /** Tom on a serving platter, garnished: the price of getting caught. */
@@ -173,7 +267,7 @@ function platter(ctx, x, y, time) {
   }
 }
 
-export function drawCaught(ctx, state, best, time) {
+export function drawCaught(ctx, state, best, time, newBest) {
   const v = ctx.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 760);
   v.addColorStop(0, 'rgba(80, 10, 10, 0.45)');
   v.addColorStop(1, 'rgba(30, 0, 0, 0.85)');
@@ -187,13 +281,13 @@ export function drawCaught(ctx, state, best, time) {
   ctx.fillStyle = '#ffe6dc';
   ctx.font = '700 24px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('Farmer Bramble grabbed Tom. Dinner is served at six...', W / 2, 192);
+  ctx.fillText(`Farmer Bramble grabbed Tom in the ${STAGES[state.stage].short.toLowerCase()}. Dinner is served at six...`, W / 2, 196);
   platter(ctx, W / 2, 330, time);
-  stats(ctx, state, best, 410);
+  stats(ctx, state, best, 412, time, newBest);
   button(ctx, AGAIN_BUTTON, 'RUN AGAIN', 'Space or click — Tom deserves another chance', time);
 }
 
-export function drawEscaped(ctx, state, best, time) {
+export function drawEscaped(ctx, state, best, time, newBest) {
   const v = ctx.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 760);
   v.addColorStop(0, 'rgba(20, 60, 30, 0.25)');
   v.addColorStop(1, 'rgba(6, 26, 14, 0.82)');
@@ -207,12 +301,12 @@ export function drawEscaped(ctx, state, best, time) {
   ctx.fillStyle = '#eaffea';
   ctx.font = '700 24px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(`Tom reached Whisperwood with ${state.lives} feather${state.lives === 1 ? '' : 's'} to spare. Tofu for dinner!`, W / 2, 192);
+  ctx.fillText(`Out the back door to Whisperwood with ${state.lives} feather${state.lives === 1 ? '' : 's'} to spare. Tofu for dinner!`, W / 2, 196);
   const hop = Math.abs(Math.sin(time * 6)) * 26;
   drawTurkey(ctx, W / 2 - 37, 360 - hop, { runPhase: time * 8, ducking: false, airborne: hop > 4, panic: false, squash: 0 }, time);
   ctx.fillStyle = '#ffd35c';
   ctx.font = '800 20px system-ui, sans-serif';
   ctx.fillText(`+${state.lives * 500} feather bonus`, W / 2, 392);
-  stats(ctx, state, best, 410);
+  stats(ctx, state, best, 412, time, newBest);
   button(ctx, AGAIN_BUTTON, 'RUN AGAIN', 'Space or click — beat your best', time);
 }

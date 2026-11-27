@@ -86,6 +86,30 @@ export const sound = {
     gobble(420);
   },
   nearMiss: () => noise(0.18, 0.2, 2400),
+  /** Diving into hay or a cupboard: a rustle and a nervous little gobble. */
+  hide: () => {
+    noise(0.3, 0.45, 1400);
+    gobble(300, 0.25);
+  },
+  /** The farmer sees Tom: a sharp two-note alarm. */
+  spotted: () => {
+    tone('square', 880, 880, 0.12, 0.16);
+    tone('square', 660, 660, 0.18, 0.16, 0.13);
+    noise(0.2, 0.3, 600, 0.05);
+  },
+  /** He gave up the search: a sly tiptoe jingle. */
+  sneaky: () => [392, 466, 523, 698].forEach((f, i) => tone('triangle', f, f, 0.12, 0.12, i * 0.1)),
+  /** A new stage: a short fanfare. */
+  stage: () => [523, 659, 784, 659, 1046].forEach((f, i) => tone('square', f, f, i === 4 ? 0.3 : 0.11, 0.1, i * 0.1)),
+  power: () => [660, 880, 1175, 1568].forEach((f, i) => tone('sine', f, f * 1.02, 0.1, 0.15, i * 0.06)),
+  corner: () => {
+    tone('sawtooth', 220, 440, 0.3, 0.12);
+    tone('sawtooth', 233, 466, 0.3, 0.1, 0.32);
+  },
+  stumble: () => {
+    noise(0.35, 0.6, 160);
+    tone('sine', 200, 70, 0.35, 0.18, 0.05);
+  },
   start: () => {
     gobble(360);
     [523, 659, 784].forEach((f, i) => tone('square', f, f, 0.12, 0.1, 0.3 + i * 0.1));
@@ -98,11 +122,11 @@ export const sound = {
     gobble(480, 0.8);
   },
   /** A light banjo-ish loop while running, stepped from the game loop. */
-  music(dt, running) {
+  music(dt, running, tempo = 1) {
     if (!running || !context || muted) return;
     musicTimer -= dt;
     if (musicTimer > 0) return;
-    musicTimer = 0.18;
+    musicTimer = 0.18 / tempo;
     const line = [196, 0, 247, 294, 196, 0, 330, 294, 262, 0, 247, 220, 196, 220, 247, 0];
     const f = line[musicStep % line.length];
     if (f) tone('triangle', f, f * 0.99, 0.16, 0.05);

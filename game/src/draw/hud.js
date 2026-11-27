@@ -1,17 +1,20 @@
-// The heads-up display during a run: score and corn on the left, the run to Whisperwood as a
-// progress bar in the middle, tail-feather lives on the right, and the farmer's distance as a
-// warning meter that turns red as he closes in.
+// The heads-up display during a run: score, combo and corn on the left; the route through
+// the three stages (farmyard, barn, kitchen) as a progress bar with Tom's position in the
+// middle; tail-feather lives on the right; the farmer's distance and mood under the score;
+// and, while Tom hides, a big suspicion meter.
 
 import { FARMER, GOAL_METRES, STAGE, TURKEY } from '../config.js';
+import { MODE_CORNER, MODE_GIVEUP, MODE_SEARCH } from '../farmer-ai.js';
+import { STAGES } from '../stages.js';
 
 const W = STAGE.width;
 
 function panel(ctx, x, y, w, h) {
-  ctx.fillStyle = 'rgba(22, 14, 38, 0.72)';
+  ctx.fillStyle = 'rgba(22, 14, 38, 0.78)';
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 16);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 220, 160, 0.35)';
+  ctx.strokeStyle = 'rgba(255, 220, 160, 0.4)';
   ctx.lineWidth = 2;
   ctx.stroke();
 }
@@ -22,9 +25,9 @@ function feather(ctx, x, y, full) {
   ctx.translate(x, y);
   ctx.rotate(-0.35);
   ctx.beginPath();
-  ctx.ellipse(0, 0, 10, 20, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 11, 22, 0, 0, Math.PI * 2);
   if (full) {
-    const g = ctx.createLinearGradient(0, -20, 0, 20);
+    const g = ctx.createLinearGradient(0, -22, 0, 22);
     g.addColorStop(0, '#f7ead2');
     g.addColorStop(0.25, '#e8a33d');
     g.addColorStop(0.7, '#c0662b');
@@ -39,90 +42,154 @@ function feather(ctx, x, y, full) {
   ctx.strokeStyle = full ? '#4a2512' : 'rgba(255, 255, 255, 0.3)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, -18);
-  ctx.lineTo(0, 24);
+  ctx.moveTo(0, -20);
+  ctx.lineTo(0, 26);
   ctx.stroke();
   ctx.restore();
 }
 
-export function drawHud(ctx, state, muted) {
-  ctx.textBaseline = 'alphabetic';
-  // Score.
-  panel(ctx, 20, 18, 250, 86);
+function scorePanel(ctx, state) {
+  panel(ctx, 20, 16, 270, 92);
+  ctx.textAlign = 'left';
   ctx.fillStyle = '#ffd35c';
-  ctx.font = '700 16px system-ui, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText('SCORE', 38, 44);
+  ctx.font = '800 17px system-ui, sans-serif';
+  ctx.fillText('SCORE', 38, 42);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '800 38px system-ui, sans-serif';
-  ctx.fillText(String(Math.floor(state.score)).padStart(5, '0'), 38, 86);
-  ctx.fillStyle = '#ffe27a';
-  ctx.font = '700 17px system-ui, sans-serif';
+  ctx.font = '900 42px system-ui, sans-serif';
+  ctx.fillText(String(Math.floor(state.score)).padStart(5, '0'), 36, 92);
   ctx.textAlign = 'right';
-  ctx.fillText(`corn ${state.corn}`, 254, 44);
+  if (state.combo > 1) {
+    ctx.fillStyle = '#7ee0ff';
+    ctx.font = '900 26px system-ui, sans-serif';
+    ctx.fillText(`x${state.combo}`, 274, 92);
+  }
+  ctx.fillStyle = '#ffe27a';
+  ctx.font = '800 17px system-ui, sans-serif';
+  ctx.fillText(`corn ${state.corn}`, 274, 42);
+}
 
-  // Distance to freedom.
-  const bx = 330;
-  const bw = 600;
-  panel(ctx, bx - 20, 18, bw + 40, 86);
+function routePanel(ctx, state) {
+  const bx = 340;
+  const bw = 560;
+  panel(ctx, bx - 22, 16, bw + 44, 92);
+  const stage = STAGES[state.stage];
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
-  ctx.font = '800 26px system-ui, sans-serif';
-  ctx.fillText(`${Math.floor(state.metres)} m`, bx, 52);
+  ctx.font = '900 24px system-ui, sans-serif';
+  ctx.fillText(`STAGE ${state.stage + 1}/3 · ${stage.short}`, bx, 46);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#9fe0a8';
-  ctx.font = '700 16px system-ui, sans-serif';
-  ctx.fillText(`FREEDOM at ${GOAL_METRES} m`, bx + bw, 50);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-  ctx.beginPath();
-  ctx.roundRect(bx, 66, bw, 18, 9);
-  ctx.fill();
+  ctx.font = '800 20px system-ui, sans-serif';
+  ctx.fillText(`${Math.floor(state.metres)} / ${GOAL_METRES} m`, bx + bw, 46);
+  // Three coloured segments, one per stage.
+  const colours = ['#7cc85c', '#d9a441', '#e05a3a'];
+  for (let i = 0; i < STAGES.length; i += 1) {
+    const a = bx + (STAGES[i].from / GOAL_METRES) * bw;
+    const b = bx + ((STAGES[i + 1]?.from ?? GOAL_METRES) / GOAL_METRES) * bw;
+    ctx.fillStyle = i <= state.stage ? colours[i] : 'rgba(255, 255, 255, 0.16)';
+    ctx.beginPath();
+    ctx.roundRect(a + 2, 62, b - a - 4, 20, 8);
+    ctx.fill();
+  }
   const p = Math.min(1, state.metres / GOAL_METRES);
-  const fill = ctx.createLinearGradient(bx, 0, bx + bw, 0);
-  fill.addColorStop(0, '#ff9a4a');
-  fill.addColorStop(1, '#7ee081');
-  ctx.fillStyle = fill;
+  ctx.fillStyle = 'rgba(20, 10, 30, 0.45)';
   ctx.beginPath();
-  ctx.roundRect(bx, 66, Math.max(18, bw * p), 18, 9);
+  ctx.roundRect(bx + bw * p, 62, bw * (1 - p), 20, 8);
   ctx.fill();
-  // Little turkey head on the bar, a tree at the end.
   ctx.fillStyle = '#b9d6f0';
   ctx.beginPath();
-  ctx.arc(bx + bw * p, 75, 11, 0, Math.PI * 2);
+  ctx.arc(bx + bw * p, 72, 12, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#e0303a';
   ctx.beginPath();
-  ctx.arc(bx + bw * p + 6, 80, 4, 0, Math.PI * 2);
+  ctx.arc(bx + bw * p + 7, 78, 4.5, 0, Math.PI * 2);
   ctx.fill();
+  // The door at the end.
   ctx.fillStyle = '#2f6b45';
   ctx.beginPath();
-  ctx.moveTo(bx + bw + 4, 92);
-  ctx.lineTo(bx + bw + 16, 58);
-  ctx.lineTo(bx + bw + 28, 92);
+  ctx.moveTo(bx + bw + 4, 96);
+  ctx.lineTo(bx + bw + 16, 60);
+  ctx.lineTo(bx + bw + 28, 96);
   ctx.fill();
+}
 
-  // Lives as tail feathers.
-  panel(ctx, W - 290, 18, 270, 86);
-  ctx.fillStyle = '#ffd35c';
-  ctx.font = '700 16px system-ui, sans-serif';
+function livesPanel(ctx, state, muted) {
+  panel(ctx, W - 300, 16, 280, 92);
   ctx.textAlign = 'left';
-  ctx.fillText('LIVES', W - 272, 44);
-  for (let i = 0; i < TURKEY.lives; i += 1) feather(ctx, W - 250 + i * 40, 76, i < state.lives);
+  ctx.fillStyle = '#ffd35c';
+  ctx.font = '800 17px system-ui, sans-serif';
+  ctx.fillText('LIVES', W - 282, 42);
+  const slots = Math.max(TURKEY.lives, state.lives);
+  for (let i = 0; i < slots; i += 1) feather(ctx, W - 262 + i * 42, 78, i < state.lives);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
   ctx.font = '600 14px system-ui, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText(muted ? 'M: sound off' : 'M: mute', W - 36, 44);
+  ctx.fillText(muted ? 'M: sound off' : 'M: mute', W - 36, 42);
+}
 
-  // The farmer's distance.
-  const danger = 1 - Math.min(1, state.gap / FARMER.maxGap);
-  panel(ctx, 20, 118, 330, 46);
+function farmerPanel(ctx, state) {
+  const f = state.farmer;
+  const danger = 1 - Math.min(1, f.gap / FARMER.maxGap);
+  let text = `FARMER ${Math.max(0, f.gap).toFixed(1)} m BEHIND`;
+  let colour = danger > 0.6 ? '#ff6a5a' : danger > 0.3 ? '#ffb35c' : '#ffe27a';
+  if (f.mode === MODE_CORNER) {
+    text = 'FARMER: CORNERING YOU!';
+    colour = '#ff4f4f';
+  } else if (f.mode === MODE_SEARCH) {
+    text = 'FARMER: SEARCHING...';
+    colour = '#9fe8ff';
+  } else if (f.mode === MODE_GIVEUP) {
+    text = 'FARMER: LOST YOU!';
+    colour = '#9fe8a8';
+  }
+  panel(ctx, 20, 118, 360, 48);
   ctx.textAlign = 'left';
-  ctx.fillStyle = danger > 0.6 ? '#ff6a5a' : danger > 0.3 ? '#ffb35c' : '#ffe27a';
-  ctx.font = '800 19px system-ui, sans-serif';
-  ctx.fillText(`FARMER ${state.gap.toFixed(1)} m BEHIND`, 38, 148);
-  if (danger > 0.55 && Math.floor(state.time * 6) % 2 === 0) {
-    ctx.fillStyle = '#ff4f4f';
-    ctx.font = '900 19px system-ui, sans-serif';
-    ctx.fillText('!!', 318, 148);
+  ctx.fillStyle = colour;
+  ctx.font = '900 21px system-ui, sans-serif';
+  ctx.fillText(text, 38, 150);
+}
+
+function suspicionMeter(ctx, state) {
+  const f = state.farmer;
+  const x = W / 2 - 250;
+  const y = 128;
+  panel(ctx, x, y, 500, 70);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#9fe8ff';
+  ctx.font = '900 20px system-ui, sans-serif';
+  ctx.fillText('HIDDEN · SUSPICION', x + 18, y + 28);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(`${Math.round(f.suspicion * 100)}%`, x + 482, y + 28);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+  ctx.beginPath();
+  ctx.roundRect(x + 18, y + 40, 464, 18, 9);
+  ctx.fill();
+  const g = ctx.createLinearGradient(x + 18, 0, x + 482, 0);
+  g.addColorStop(0, '#7ee081');
+  g.addColorStop(0.6, '#ffd35c');
+  g.addColorStop(1, '#ff3b2f');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.roundRect(x + 18, y + 40, Math.max(18, 464 * Math.min(1, f.suspicion)), 18, 9);
+  ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fff6e0';
+  ctx.font = '800 18px system-ui, sans-serif';
+  ctx.fillText('Hold still... or JUMP to burst out!', W / 2, y + 92);
+}
+
+export function drawHud(ctx, state, muted) {
+  ctx.textBaseline = 'alphabetic';
+  scorePanel(ctx, state);
+  routePanel(ctx, state);
+  livesPanel(ctx, state, muted);
+  farmerPanel(ctx, state);
+  if (state.turkey.hidden) suspicionMeter(ctx, state);
+  if (state.turkey.turbo > 0) {
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ff9a4a';
+    ctx.font = '900 22px system-ui, sans-serif';
+    ctx.fillText(`TURBO ${state.turkey.turbo.toFixed(1)}s`, W - 24, 148);
   }
 }

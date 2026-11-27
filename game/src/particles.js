@@ -1,5 +1,5 @@
 // Short-lived visual effects: feathers knocked loose by a hit, dust kicked up by running feet,
-// corn sparkles, oven steam and floating score pop-ups. Purely cosmetic: they never touch the
+// corn sparkles, oven steam, straw from hiding places, turbo flames and floating pop-ups. Purely cosmetic: they never touch the
 // rules, but they use the world's seeded random so screenshots replay exactly.
 
 const MAX_PARTICLES = 420;
@@ -37,6 +37,16 @@ export function createParticles(random) {
     steam(x, y) {
       add({ kind: 'steam', x: x + random.range(-30, 30), y, vx: random.range(-20, 20), vy: random.range(-90, -50), life: random.range(0.8, 1.3), age: 0, size: random.range(10, 18) });
     },
+    /** A puff of straw or splinters when Tom dives into or bursts out of a hiding place. */
+    straw(x, y, colour) {
+      for (let i = 0; i < 18; i += 1) {
+        add({ kind: 'straw', x: x + random.range(-30, 30), y: y + random.range(-20, 20), vx: random.range(-240, 240), vy: random.range(-420, -80), life: random.range(0.6, 1.1), age: 0, spin: random.range(-10, 10), angle: random.range(0, 6.28), size: random.range(8, 16), colour });
+      }
+    },
+    /** Turbo flames trailing behind a pepper-powered turkey. */
+    flame(x, y) {
+      add({ kind: 'flame', x: x + random.range(-6, 6), y: y + random.range(-18, 18), vx: random.range(-420, -260), vy: random.range(-40, 40), life: random.range(0.25, 0.45), age: 0, size: random.range(9, 16) });
+    },
     popup(x, y, text, colour) {
       add({ kind: 'text', x, y, vx: 0, vy: -70, life: 1, age: 0, size: 30, text, colour });
     },
@@ -56,7 +66,7 @@ export function createParticles(random) {
         }
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        if (p.kind === 'feather') {
+        if (p.kind === 'feather' || p.kind === 'straw') {
           p.vy = Math.min(p.vy + 700 * dt, 90);
           p.vx *= 1 - 1.5 * dt;
           p.x -= scroll * 0.4 * dt;
