@@ -1,0 +1,77 @@
+// Short-lived visual effects: feathers knocked loose by a hit, dust kicked up by running feet,
+// corn sparkles, oven steam and floating score pop-ups. Purely cosmetic: they never touch the
+// rules, but they use the world's seeded random so screenshots replay exactly.
+
+const MAX_PARTICLES = 420;
+
+export function createParticles(random) {
+  const list = [];
+
+  function add(particle) {
+    if (list.length >= MAX_PARTICLES) list.shift();
+    list.push(particle);
+  }
+
+  return {
+    list,
+    clear() {
+      list.length = 0;
+    },
+    feathers(x, y, count) {
+      const colours = ['#8a4b22', '#c0662b', '#e8a33d', '#6b3a1c', '#f2d16b', '#b23a2a'];
+      for (let i = 0; i < count; i += 1) {
+        add({ kind: 'feather', x, y, vx: random.range(-320, 260), vy: random.range(-520, -120), life: random.range(1, 1.8), age: 0, spin: random.range(-9, 9), angle: random.range(0, 6.28), size: random.range(10, 18), colour: random.pick(colours) });
+      }
+    },
+    dust(x, y, count, scroll) {
+      for (let i = 0; i < count; i += 1) {
+        add({ kind: 'dust', x: x + random.range(-10, 10), y: y - random.range(0, 6), vx: -scroll * random.range(0.2, 0.5), vy: random.range(-80, -20), life: random.range(0.35, 0.6), age: 0, size: random.range(6, 13) });
+      }
+    },
+    sparkle(x, y) {
+      for (let i = 0; i < 14; i += 1) {
+        const a = (i / 14) * Math.PI * 2;
+        add({ kind: 'spark', x, y, vx: Math.cos(a) * random.range(120, 260), vy: Math.sin(a) * random.range(120, 260), life: 0.5, age: 0, size: random.range(3, 6) });
+      }
+    },
+    steam(x, y) {
+      add({ kind: 'steam', x: x + random.range(-30, 30), y, vx: random.range(-20, 20), vy: random.range(-90, -50), life: random.range(0.8, 1.3), age: 0, size: random.range(10, 18) });
+    },
+    popup(x, y, text, colour) {
+      add({ kind: 'text', x, y, vx: 0, vy: -70, life: 1, age: 0, size: 30, text, colour });
+    },
+    confetti(count) {
+      const colours = ['#ffd35c', '#ff7a3d', '#ff4f6d', '#7ee081', '#5cc8ff', '#c38bff'];
+      for (let i = 0; i < count; i += 1) {
+        add({ kind: 'confetti', x: random.range(0, 1280), y: random.range(-300, 0), vx: random.range(-60, 60), vy: random.range(120, 260), life: 6, age: 0, spin: random.range(-8, 8), angle: random.range(0, 6.28), size: random.range(8, 14), colour: random.pick(colours) });
+      }
+    },
+    step(dt, scroll) {
+      for (let i = list.length - 1; i >= 0; i -= 1) {
+        const p = list[i];
+        p.age += dt;
+        if (p.age >= p.life) {
+          list.splice(i, 1);
+          continue;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.kind === 'feather') {
+          p.vy = Math.min(p.vy + 700 * dt, 90);
+          p.vx *= 1 - 1.5 * dt;
+          p.x -= scroll * 0.4 * dt;
+          p.angle += p.spin * dt;
+        } else if (p.kind === 'confetti') {
+          p.angle += p.spin * dt;
+          p.x += Math.sin(p.age * 3 + p.spin) * 40 * dt;
+        } else if (p.kind === 'spark') {
+          p.vx *= 1 - 3 * dt;
+          p.vy *= 1 - 3 * dt;
+        } else if (p.kind === 'steam') {
+          p.x -= scroll * dt;
+          p.size += 18 * dt;
+        }
+      }
+    },
+  };
+}
