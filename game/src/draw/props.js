@@ -18,10 +18,19 @@ function prompt(ctx, x, y, time) {
   ctx.fillText('E: HIDE!', x, y - 16 + bob);
 }
 
-/** Tom peeking out of a hiding place: pale-blue head, red snood, wide eyes, beak. */
-function peek(ctx, x, y, time, scared) {
+/** Tom peeking out of a hiding place: pale-blue head, red snood, wide eyes, beak (`size` scales it). */
+function peek(ctx, x, y, time, scared, size = 1) {
   const blink = Math.floor(time * 1.3) % 5 === 0 && (time * 1.3) % 1 < 0.15;
   const look = Math.sin(time * 1.7) * 3;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.translate(-x, -y);
+  ctx.strokeStyle = '#2a1206';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.ellipse(x, y + 4, 26, 22, 0, 0, TAU);
+  ctx.stroke();
   ctx.fillStyle = '#b9d6f0';
   ctx.beginPath();
   ctx.ellipse(x, y + 4, 26, 22, 0, 0, TAU);
@@ -48,11 +57,12 @@ function peek(ctx, x, y, time, scared) {
   ctx.lineTo(x + 6, y + 12);
   ctx.lineTo(x, y + 22);
   ctx.fill();
+  ctx.restore();
 }
 
 /** Tom's tail fan sticking up behind the hiding place: the giveaway. */
-function tailPoke(ctx, x, y, time) {
-  const flare = 1 + Math.sin(time * 3) * 0.04;
+function tailPoke(ctx, x, y, time, size = 1) {
+  const flare = (1 + Math.sin(time * 3) * 0.04) * size;
   const bands = [[64, '#6b3a1c', '#8a4b22'], [50, '#c0662b', '#d9822f'], [37, '#e8a33d', '#f2c25a']];
   for (const [r, a, b] of bands) {
     for (let i = 0; i < 9; i += 1) {
@@ -147,9 +157,9 @@ export function drawHideSpot(ctx, h, time, occupant, showPrompt, scared, promptO
     return;
   }
   if (h.kind === 'hay') {
-    if (occupant) tailPoke(ctx, h.x + h.w * 0.62, h.y + 30, time);
+    if (occupant) tailPoke(ctx, h.x + h.w * 0.7, h.y + 30, time, 1.25);
     hay(ctx, h);
-    if (occupant) peek(ctx, h.x + h.w * 0.4, h.y + 18, time, scared);
+    if (occupant) peek(ctx, h.x + h.w * 0.56, h.y + 8, time, scared, 1.4);
   } else if (h.kind === 'barrel') {
     barrel(ctx, h);
     if (occupant) {
@@ -160,7 +170,7 @@ export function drawHideSpot(ctx, h, time, occupant, showPrompt, scared, promptO
     cupboard(ctx, h, occupant);
     if (occupant) peek(ctx, h.x + h.w / 2 + 1, h.y + 56, time, scared);
   }
-  if (occupant) hushTag(ctx, h.x + h.w / 2, h.y - (h.kind === 'barrel' ? 66 : 40), time, scared);
+  if (occupant) hushTag(ctx, h.x + h.w / 2, h.y - (h.kind === 'cupboard' ? 40 : 66), time, scared);
   if (showPrompt) prompt(ctx, h.x + h.w / 2, h.y - 14, time);
 }
 

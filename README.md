@@ -38,7 +38,7 @@ reason to run again.
 - Play: `node serve.ts` and open http://localhost:8080 (desktop Chrome). No build step, no
   libraries, no network requests.
 - Hand-in: `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts` writes `out/dossier.json`.
-- Screenshot scenes: `?shot=cover|title|hide|caught|escaped&seed=1` (see `shots.json`) play the
+- Screenshot scenes: `?shot=cover|farm|title|hide|caught|escaped&seed=1` (see `shots.json`) play the
   real rules forward with an autopilot, stage the scene, paint, and set `window.__shotReady`.
 - Demo: `?demo` lets the autopilot play a whole run (hiding, corn decoys) in the live game.
 
