@@ -1,7 +1,5 @@
-// The rules of a run: Tom runs right through farmyard, barn and kitchen at a rising speed,
-// dodging hazards, grabbing pickups and hiding, while the farmer (farmer-ai.js) and Biscuit
-// (hound.js) hunt him. Each hit or grab costs a tail feather; lose them all and he is CAUGHT,
-// reach the back door at 1000 m and he has ESCAPED. step() returns EVENT_* flags.
+// The rules of a run: Tom runs through farmyard, barn and kitchen, dodging, grabbing and
+// hiding while the farmer and Biscuit hunt him. Out of feathers: CAUGHT; 1000 m: ESCAPED.
 
 import { FARMER, GOAL_METRES, HIDE, PX_PER_METRE, POWERUP, RUN, SCORE, STAGE, TURKEY } from './config.js';
 import { gapBetween, hazardBox, overlaps, turkeyBox } from './collide.js';

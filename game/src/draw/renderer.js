@@ -1,7 +1,6 @@
-// Draws one frame, letterboxed to the window: scenery; the cast on its own layer, stamped back
-// with a dark ink outline like a cartoon cel; effects, near silhouettes and stage light (with a
-// camera punch-in while the farmer corners Tom); then HUD, call-outs and the screen's card. On
-// a slow machine the outlines, then the heavy light, switch off.
+// One frame, letterboxed: scenery; the cast on its own ink-outlined layer; effects, near
+// silhouettes and stage light (punch-in while cornered); then HUD and cards. Slow machines
+// drop the outlines, then the heavy light.
 
 import { FARMER, STAGE, TURKEY } from '../config.js';
 import { MODE_CORNER, MODE_SEARCH } from '../farmer-ai.js';
@@ -166,10 +165,10 @@ export function createRenderer(canvas) {
     ctx.rect(0, 0, STAGE.width, STAGE.height);
     ctx.clip();
     if (state.shake > 0) ctx.translate((Math.sin(state.time * 90) * 10) * state.shake, (Math.cos(state.time * 70) * 8) * state.shake);
-    const zoom = screen === SCREEN_PLAY || screen === SCREEN_PAUSED ? dangerZoom(state) : 0;
+    const zoom = screen === SCREEN_PLAY || screen === SCREEN_PAUSED ? Math.max(dangerZoom(state), state.camZoom || 0) : 0;
     if (zoom > 0) {
-      // Punch in on the chase while he corners Tom.
-      const fx = (Math.max(0, state.farmer.x) + TURKEY.x + 40) / 2;
+      // Punch in on the chase while he corners Tom (or on a staged moment's own focus).
+      const fx = state.camZoom ? state.camFocus : (Math.max(0, state.farmer.x) + TURKEY.x + 40) / 2;
       const fy = G - 120;
       ctx.translate(fx, fy);
       ctx.scale(1 + zoom, 1 + zoom);
@@ -182,7 +181,7 @@ export function createRenderer(canvas) {
     const playing = screen === SCREEN_PLAY;
     drawBackdrop(ctx, state);
     if (state.farmer.mode === MODE_SEARCH && !ending) {
-      ctx.fillStyle = 'rgba(8, 6, 24, 0.42)';
+      ctx.fillStyle = 'rgba(8, 6, 24, 0.3)';
       ctx.fillRect(0, 0, STAGE.width, STAGE.height);
     }
 

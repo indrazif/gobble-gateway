@@ -125,12 +125,6 @@ function stalls(ctx, scroll) {
     ctx.moveTo(x + 106, G - 104);
     ctx.lineTo(x + 196, G - 54);
     ctx.stroke();
-    // A horseshoe nailed up for luck (Tom needs it).
-    ctx.strokeStyle = '#9aa3b0';
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.arc(x + 250, G - 170, 16, 0.2, Math.PI - 0.2, true);
-    ctx.stroke();
   }
 }
 

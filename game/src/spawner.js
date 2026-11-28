@@ -1,6 +1,5 @@
-// What comes at the turkey next, stage by stage: short hazard patterns spaced closer as the
-// stage speeds up, a hiding place every so often, and now and then a power-up. Everything is
-// scheduled by when it reaches Tom, so nothing arrives faster than a fair reaction time.
+// What comes at the turkey next, stage by stage: hazard patterns, hiding places, power-ups,
+// all scheduled by when they reach Tom, so nothing beats a fair reaction time.
 
 import { GOAL_METRES, HAZARD, STAGE, TURKEY } from './config.js';
 

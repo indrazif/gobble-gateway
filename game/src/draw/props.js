@@ -18,10 +18,18 @@ function prompt(ctx, x, y, time) {
   ctx.fillText('E: HIDE!', x, y - 16 + bob);
 }
 
-/** Tom's eyes and beak peeking out of a hiding place, and a guilty tail feather or two. */
+/** Tom peeking out of a hiding place: pale-blue head, red snood, wide eyes, beak. */
 function peek(ctx, x, y, time, scared) {
   const blink = Math.floor(time * 1.3) % 5 === 0 && (time * 1.3) % 1 < 0.15;
   const look = Math.sin(time * 1.7) * 3;
+  ctx.fillStyle = '#b9d6f0';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 4, 26, 22, 0, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = '#e0303a';
+  ctx.beginPath();
+  ctx.ellipse(x + 10, y + 26, 7, 11, 0, 0, TAU);
+  ctx.fill();
   for (const dx of [-11, 11]) {
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
@@ -42,23 +50,26 @@ function peek(ctx, x, y, time, scared) {
   ctx.fill();
 }
 
+/** Tom's tail fan sticking up behind the hiding place: the giveaway. */
 function tailPoke(ctx, x, y, time) {
-  const wag = Math.sin(time * 3) * 0.08;
-  const colours = ['#8a4b22', '#e8a33d', '#c0662b'];
-  for (let i = 0; i < 3; i += 1) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(-0.9 + i * 0.35 + wag);
-    ctx.fillStyle = colours[i];
-    ctx.beginPath();
-    ctx.ellipse(0, -26, 8, 26, 0, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = '#f7ead2';
-    ctx.beginPath();
-    ctx.ellipse(0, -48, 6, 6, 0, 0, TAU);
-    ctx.fill();
-    ctx.restore();
+  const flare = 1 + Math.sin(time * 3) * 0.04;
+  const bands = [[64, '#6b3a1c', '#8a4b22'], [50, '#c0662b', '#d9822f'], [37, '#e8a33d', '#f2c25a']];
+  for (const [r, a, b] of bands) {
+    for (let i = 0; i < 9; i += 1) {
+      const a0 = Math.PI * 1.05 + (i / 9) * Math.PI * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.arc(x, y, r * flare, a0 + 0.03, a0 + Math.PI * 0.1 - 0.03);
+      ctx.closePath();
+      ctx.fillStyle = i % 2 ? a : b;
+      ctx.fill();
+    }
   }
+  ctx.strokeStyle = '#f7ead2';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(x, y, 62 * flare, Math.PI * 1.07, Math.PI * 1.93);
+  ctx.stroke();
 }
 
 function hay(ctx, h) {
@@ -136,14 +147,14 @@ export function drawHideSpot(ctx, h, time, occupant, showPrompt, scared, promptO
     return;
   }
   if (h.kind === 'hay') {
-    if (occupant) tailPoke(ctx, h.x + h.w - 20, h.y + 30, time);
+    if (occupant) tailPoke(ctx, h.x + h.w * 0.62, h.y + 30, time);
     hay(ctx, h);
-    if (occupant) peek(ctx, h.x + h.w / 2, h.y + 28, time, scared);
+    if (occupant) peek(ctx, h.x + h.w * 0.4, h.y + 18, time, scared);
   } else if (h.kind === 'barrel') {
     barrel(ctx, h);
     if (occupant) {
-      tailPoke(ctx, h.x + h.w / 2 + 10, h.y + 6, time);
-      peek(ctx, h.x + h.w / 2, h.y - 6, time, scared);
+      tailPoke(ctx, h.x + h.w / 2 + 14, h.y + 10, time);
+      peek(ctx, h.x + h.w / 2, h.y - 8, time, scared);
     }
   } else {
     cupboard(ctx, h, occupant);
@@ -158,10 +169,10 @@ function hushTag(ctx, x, y, time, scared) {
   const bob = Math.sin(time * 3) * 4;
   const shake = scared ? Math.sin(time * 40) * 2 : 0;
   ctx.save();
-  ctx.font = '900 30px system-ui, sans-serif';
+  ctx.font = '900 40px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = 7;
+  ctx.lineWidth = 9;
   ctx.strokeStyle = '#2a1206';
   ctx.strokeText('SHHH...', x + shake, y + bob);
   ctx.fillStyle = scared ? '#ffe36a' : '#fff4d6';

@@ -80,50 +80,49 @@ export function drawTitle(ctx, time, best) {
   ctx.textAlign = 'center';
   ctx.fillText('Tom the turkey is NOT becoming Thanksgiving dinner.', W / 2, 300);
 
-  card(ctx, 620, 318, 630, 226);
-  const rows = [
-    ['SPACE · W · ↑ · CLICK', 'jump, again in the air to flap'],
-    ['S · ↓ · RIGHT-CLICK', 'duck knives and cleavers'],
-    ['E · H · SHIFT', 'HIDE in hay, barrels, cupboards'],
-    ['C · Q', 'toss corn: Biscuit the hound runs for it'],
-    ['OVENS · POTS', 'leap them · corn outruns him'],
-    ['PEPPER · FEATHER', 'turbo gobble · +1 life'],
-    ['P · M', 'pause · mute'],
-  ];
-  rows.forEach(([key, what], i) => {
-    const y = 348 + i * 29;
-    ctx.textAlign = 'right';
+  // One big line of keys: readable even when the title is a small thumbnail.
+  card(ctx, 600, 420, 660, 96);
+  const keys = [['SPACE', 'JUMP'], ['E', 'HIDE'], ['C', 'DECOY']];
+  let kx = 624;
+  for (const [key, what] of keys) {
+    ctx.font = '900 28px system-ui, sans-serif';
+    const kw = ctx.measureText(key).width + 28;
     ctx.fillStyle = '#ffd35c';
-    ctx.font = '800 18px system-ui, sans-serif';
-    ctx.fillText(key, 870, y);
+    ctx.beginPath();
+    ctx.roundRect(kx, 444, kw, 48, 10);
+    ctx.fill();
+    ctx.fillStyle = '#3a1406';
+    ctx.textAlign = 'center';
+    ctx.fillText(key, kx + kw / 2, 478);
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#f2e9ff';
-    ctx.font = '600 18px system-ui, sans-serif';
-    ctx.fillText(what, 886, y);
-  });
-  // The route: three stages to the back door.
-  const route = ['1 FARMYARD', '2 BARN', '3 KITCHEN', 'FREEDOM!'];
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 30px system-ui, sans-serif';
+    ctx.fillText(what, kx + kw + 10, 479);
+    kx += kw + 22 + ctx.measureText(what).width;
+  }
+  // The route: three stages to the back door, in chips big enough for a thumbnail.
+  const route = ['1 FARM', '2 BARN', '3 KITCHEN', 'FREE!'];
   const colours = ['#7cc85c', '#d9a441', '#e05a3a', '#5fd36a'];
   route.forEach((label, i) => {
-    const x = 70 + i * 140;
-    ctx.fillStyle = 'rgba(24, 14, 40, 0.82)';
+    const x = 30 + i * 152;
+    ctx.fillStyle = 'rgba(24, 14, 40, 0.9)';
     ctx.beginPath();
-    ctx.roundRect(x, 636, 124, 40, 12);
+    ctx.roundRect(x, 626, 140, 52, 12);
     ctx.fill();
     ctx.strokeStyle = colours[i];
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 4;
     ctx.stroke();
     ctx.fillStyle = colours[i];
-    ctx.font = '900 17px system-ui, sans-serif';
+    ctx.font = '900 22px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(label, x + 62, 662);
+    ctx.fillText(label, x + 70, 660);
     if (i < 3) {
       ctx.fillStyle = '#fff6e0';
-      ctx.fillText('>', x + 132, 662);
+      ctx.fillText('>', x + 146, 660);
     }
   });
   // Name tags for the three runners in the attract scene.
-  ctx.font = '800 18px system-ui, sans-serif';
+  ctx.font = '900 22px system-ui, sans-serif';
   ctx.textAlign = 'center';
   for (const [label, x, y, colour] of [['TOM', 412, 470, '#ffd35c'], ['FARMER BRAMBLE', 110, 360, '#ff8a7a'], ['BISCUIT', 250, 478, '#ffc27a']]) {
     ctx.lineWidth = 5;
